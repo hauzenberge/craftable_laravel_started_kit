@@ -12,7 +12,7 @@ use Brackets\AdminAuth\Models\AdminUser;
 use Spatie\Permission\Models\Role;
 use Brackets\AdminAuth\Activation\Facades\Activation;
 use Brackets\AdminAuth\Services\ActivationService;
-use Brackets\AdminListing\Facades\AdminListing;
+use Brackets\AdminListing\Services\AdminListingService;
 use Exception;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Auth\Access\AuthorizationException;
@@ -54,7 +54,7 @@ class AdminUsersController extends Controller
     public function index(IndexAdminUser $request)
     {
         // create and AdminListing instance for a specific model and
-        $data = AdminListing::create(AdminUser::class)->processRequestAndGet(
+        $data = AdminListingService::create(AdminUser::class)->processRequestAndGet(
             // pass the request with params
             $request,
 

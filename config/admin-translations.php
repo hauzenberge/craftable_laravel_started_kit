@@ -7,14 +7,14 @@ return [
      * the Brackets\AdminTranslations\TranslationLoaders\TranslationLoader-interface.
      */
     'translation_loaders' => [
-        Brackets\AdminTranslations\TranslationLoaders\Db::class,
+        Brackets\AdminTranslations\TranslationLoaders\DbTranslationLoader::class,
     ],
 
     /*
      * This is the model used by the Db Translation loader. You can put any model here
-     * that extends Brackets\AdminTranslations\Translation.
+     * that extends Brackets\AdminTranslations\Models\Translation.
      */
-    'model' => Brackets\AdminTranslations\Translation::class,
+    'model' => Brackets\AdminTranslations\Models\Translation::class,
 
     /*
      * This is the translation manager which overrides the default Laravel `translation.loader`
@@ -31,10 +31,10 @@ return [
         resource_path('views'),
         // here you can add your own directories
         // base_path('routes'), // uncomment if you have translations in your routes i.e. you have localized URLs
-        base_path('vendor/brackets/admin-auth/src'),
-        base_path('vendor/brackets/admin-auth/resources'),
-        base_path('vendor/brackets/admin-ui/resources'),
-        base_path('vendor/brackets/admin-translations/resources'),
+        base_path('vendor/dejwcake/admin-auth/src'),
+        base_path('vendor/dejwcake/admin-auth/resources'),
+        base_path('vendor/dejwcake/admin-ui/resources'),
+        base_path('vendor/dejwcake/admin-translations/resources'),
     ],
 
 ];

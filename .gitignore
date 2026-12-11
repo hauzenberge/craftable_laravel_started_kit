@@ -1,7 +1,12 @@
 /.phpunit.cache
 /node_modules
+/public/assets/admin
 /public/build
+/public/css/admin.css
 /public/hot
+/public/js/admin.js
+/public/js/admin.js.LICENSE.txt
+/public/mix-manifest.json
 /public/storage
 /storage/*.key
 /vendor

@@ -1,11 +1,9 @@
 <?php
 
-use Brackets\AdminAuth\Models\AdminUser;
 use Carbon\Carbon;
 use Illuminate\Config\Repository;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Hash;
 
 /**
  * Class FillDefaultAdminUserAndPermissions
@@ -17,15 +15,6 @@ class FillDefaultAdminUserAndPermissions extends Migration
      */
     protected $guardName;
     /**
-     * @var mixed
-     */
-    protected $userClassName;
-    /**
-     * @var
-     */
-    protected $userTable;
-
-    /**
      * @var array
      */
     protected $permissions;
@@ -33,29 +22,9 @@ class FillDefaultAdminUserAndPermissions extends Migration
      * @var array
      */
     protected $roles;
-    /**
-     * @var array
-     */
-    protected $users;
-
-    /**
-     * @var string
-     */
-    protected $password = 'admin';
-
-    /**
-     * FillDefaultAdminUserAndPermissions constructor.
-     */
     public function __construct()
     {
         $this->guardName = config('admin-auth.defaults.guard');
-        $providerName = config('auth.guards.' . $this->guardName . '.provider');
-        $provider = config('auth.providers.' . $providerName);
-        if ($provider['driver'] === 'eloquent') {
-            $this->userClassName = $provider['model'];
-        }
-        $this->userTable = (new $this->userClassName)->getTable();
-
         $defaultPermissions = collect([
             // view admin as a whole
             'admin',
@@ -100,29 +69,6 @@ class FillDefaultAdminUserAndPermissions extends Migration
                 }),
             ],
         ];
-
-        //Add new users
-        $this->users = [
-            [
-                'first_name' => 'Administrator',
-                'last_name' => 'Administrator',
-                'email' => 'admin@admin.com',
-                'password' => Hash::make($this->password),
-                'remember_token' => null,
-                'created_at' => Carbon::now(),
-                'updated_at' => Carbon::now(),
-                'activated' => true,
-                'roles' => [
-                    [
-                        'name' => 'Administrator',
-                        'guard_name' => $this->guardName,
-                    ],
-                ],
-                'permissions' => [
-                    //
-                ],
-            ],
-        ];
     }
 
     /**
@@ -133,9 +79,6 @@ class FillDefaultAdminUserAndPermissions extends Migration
      */
     public function up(): void
     {
-        if ($this->userClassName === null) {
-            throw new RuntimeException('Admin user model not defined');
-        }
         DB::transaction(function () {
             foreach ($this->permissions as $permission) {
                 $permissionItem = DB::table('permissions')->where([
@@ -178,60 +121,6 @@ class FillDefaultAdminUserAndPermissions extends Migration
                     }
                 }
             }
-
-            foreach ($this->users as $user) {
-                $roles = $user['roles'];
-                unset($user['roles']);
-
-                $permissions = $user['permissions'];
-                unset($user['permissions']);
-
-                $userItem = DB::table($this->userTable)->where([
-                    'email' => $user['email'],
-                ])->first();
-
-                if ($userItem === null) {
-                    $userId = DB::table($this->userTable)->insertGetId($user);
-
-                    AdminUser::find($userId)->addMedia(storage_path() . '/images/avatar.png')
-                        ->preservingOriginal()
-                        ->toMediaCollection('avatar', 'media');
-
-                    foreach ($roles as $role) {
-                        $roleItem = DB::table('roles')->where([
-                            'name' => $role['name'],
-                            'guard_name' => $role['guard_name']
-                        ])->first();
-
-                        $modelHasRoleData = [
-                            'role_id' => $roleItem->id,
-                            'model_id' => $userId,
-                            'model_type' => $this->userClassName
-                        ];
-                        $modelHasRoleItem = DB::table('model_has_roles')->where($modelHasRoleData)->first();
-                        if ($modelHasRoleItem === null) {
-                            DB::table('model_has_roles')->insert($modelHasRoleData);
-                        }
-                    }
-
-                    foreach ($permissions as $permission) {
-                        $permissionItem = DB::table('permissions')->where([
-                            'name' => $permission['name'],
-                            'guard_name' => $permission['guard_name']
-                        ])->first();
-
-                        $modelHasPermissionData = [
-                            'permission_id' => $permissionItem->id,
-                            'model_id' => $userId,
-                            'model_type' => $this->userClassName
-                        ];
-                        $modelHasPermissionItem = DB::table('model_has_permissions')->where($modelHasPermissionData)->first();
-                        if ($modelHasPermissionItem === null) {
-                            DB::table('model_has_permissions')->insert($modelHasPermissionData);
-                        }
-                    }
-                }
-            }
         });
         app()['cache']->forget(config('permission.cache.key'));
     }
@@ -244,26 +133,7 @@ class FillDefaultAdminUserAndPermissions extends Migration
      */
     public function down(): void
     {
-        if ($this->userClassName === null) {
-            throw new RuntimeException('Admin user model not defined');
-        }
         DB::transaction(function () {
-            foreach ($this->users as $user) {
-                $userItem = DB::table($this->userTable)->where('email', $user['email'])->first();
-                if ($userItem !== null) {
-                    AdminUser::find($userItem->id)->media()->delete();
-                    DB::table($this->userTable)->where('id', $userItem->id)->delete();
-                    DB::table('model_has_permissions')->where([
-                        'model_id' => $userItem->id,
-                        'model_type' => $this->userClassName
-                    ])->delete();
-                    DB::table('model_has_roles')->where([
-                        'model_id' => $userItem->id,
-                        'model_type' => $this->userClassName
-                    ])->delete();
-                }
-            }
-
             foreach ($this->roles as $role) {
                 $roleItem = DB::table('roles')->where([
                     'name' => $role['name'],

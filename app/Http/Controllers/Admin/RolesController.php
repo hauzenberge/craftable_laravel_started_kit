@@ -10,7 +10,7 @@ use App\Http\Requests\Admin\Role\StoreRole;
 use App\Http\Requests\Admin\Role\UpdateRole;
 use App\Models\Role;
 use App\Models\RoleHasPermission;
-use Brackets\AdminListing\Facades\AdminListing;
+use Brackets\AdminListing\Services\AdminListingService;
 use Exception;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Contracts\Routing\ResponseFactory;
@@ -35,7 +35,7 @@ class RolesController extends Controller
     public function index(IndexRole $request)
     {
         // create and AdminListing instance for a specific model and
-        $data = AdminListing::create(Role::class)->processRequestAndGet(
+        $data = AdminListingService::create(Role::class)->processRequestAndGet(
             // pass the request with params
             $request,
 
